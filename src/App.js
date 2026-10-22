@@ -159,13 +159,14 @@ const S = {
   app: {
     minHeight: "100vh",
     background: `
-      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0, 255, 136, 0.12) 0%, transparent 50%),
-      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(124, 58, 237, 0.1) 0%, transparent 50%),
-      radial-gradient(ellipse 70% 60% at 50% 100%, rgba(0, 191, 255, 0.08) 0%, transparent 60%),
-      linear-gradient(180deg, #0a0f14 0%, #07090f 50%, #050608 100%)
+      radial-gradient(ellipse 90% 60% at 10% 0%, rgba(0, 255, 136, 0.18) 0%, transparent 50%),
+      radial-gradient(ellipse 70% 50% at 90% 10%, rgba(124, 58, 237, 0.16) 0%, transparent 50%),
+      radial-gradient(ellipse 80% 70% at 50% 90%, rgba(0, 191, 255, 0.14) 0%, transparent 60%),
+      linear-gradient(135deg, #0f1620 0%, #07090f 40%, #050608 100%)
     `,
     backgroundSize: "200% 200%, 200% 200%, 200% 200%, 100% 100%",
     backgroundAttachment: "fixed",
+    animation: "gradientMove 20s ease infinite",
     animation: "gradientMove 30s ease infinite",
     color: COLORS.text,
     fontFamily: "'Space Grotesk', 'Segoe UI', sans-serif",
