@@ -49,9 +49,9 @@ const animationStyles = `
   }
   @keyframes gradientMove {
     0% { background-position: 0% 0%, 100% 0%, 50% 100%; }
-    25% { background-position: 100% 20%, 0% 80%, 20% 50%; }
-    50% { background-position: 50% 100%, 50% 20%, 80% 0%; }
-    75% { background-position: 20% 50%, 80% 50%, 0% 80%; }
+    25% { background-position: 100% 30%, 0% 70%, 30% 40%; }
+    50% { background-position: 60% 100%, 40% 30%, 80% 10%; }
+    75% { background-position: 30% 60%, 70% 40%, 10% 90%; }
     100% { background-position: 0% 0%, 100% 0%, 50% 100%; }
   }
 
@@ -159,14 +159,13 @@ const S = {
   app: {
     minHeight: "100vh",
     background: `
-      radial-gradient(ellipse 90% 60% at 10% 0%, rgba(0, 255, 136, 0.18) 0%, transparent 50%),
-      radial-gradient(ellipse 70% 50% at 90% 10%, rgba(124, 58, 237, 0.16) 0%, transparent 50%),
-      radial-gradient(ellipse 80% 70% at 50% 90%, rgba(0, 191, 255, 0.14) 0%, transparent 60%),
-      linear-gradient(135deg, #0f1620 0%, #07090f 40%, #050608 100%)
+      radial-gradient(ellipse 100% 70% at 0% 0%, rgba(0, 255, 136, 0.22) 0%, transparent 50%),
+      radial-gradient(ellipse 80% 60% at 100% 0%, rgba(124, 58, 237, 0.2) 0%, transparent 50%),
+      radial-gradient(ellipse 90% 80% at 50% 100%, rgba(0, 191, 255, 0.18) 0%, transparent 60%),
+      linear-gradient(135deg, #111827 0%, #07090f 50%, #030405 100%)
     `,
-    backgroundSize: "200% 200%, 200% 200%, 200% 200%, 100% 100%",
+    backgroundSize: "300% 300%, 300% 300%, 300% 300%, 100% 100%",
     backgroundAttachment: "fixed",
-    animation: "gradientMove 25s ease infinite",
     color: COLORS.text,
     fontFamily: "'Space Grotesk', 'Segoe UI', sans-serif",
     position: "relative",
