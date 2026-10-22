@@ -247,15 +247,14 @@ export function AnimatedCounter({ value, duration = 1400 }) {
         started.current = true;
         observer.disconnect();
 
-        let raf = 0;
         const start = performance.now();
         const tick = (now) => {
           const progress = Math.min((now - start) / duration, 1);
           const eased = 1 - Math.pow(1 - progress, 3);
           setCount(Math.round(eased * value));
-          if (progress < 1) raf = requestAnimationFrame(tick);
+          if (progress < 1) requestAnimationFrame(tick);
         };
-        raf = requestAnimationFrame(tick);
+        requestAnimationFrame(tick);
       },
       { threshold: 0.4 }
     );
