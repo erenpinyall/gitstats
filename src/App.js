@@ -11,6 +11,14 @@ import {
 import { RepoPodium, RepoList } from "./components/Repos";
 import { AIAnalysis, ProfileScore } from "./components/Analysis";
 import { RecentActivity } from "./components/RecentActivity";
+import {
+  MouseSpotlight,
+  ScrollReveal,
+  TiltCard,
+  MagneticButton,
+  CustomCursor,
+  ScrollProgressBar,
+} from "./components/InteractiveEffects";
 
 const animationStyles = `
   *, *::before, *::after { box-sizing: border-box; }
@@ -30,6 +38,21 @@ const animationStyles = `
   @keyframes pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.5; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
+    50% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.6); }
+  }
+  @keyframes gradientMove {
+    0% { background-position: 0% 0%, 100% 0%, 50% 100%; }
+    25% { background-position: 100% 20%, 0% 80%, 20% 50%; }
+    50% { background-position: 50% 100%, 50% 20%, 80% 0%; }
+    75% { background-position: 20% 50%, 80% 50%, 0% 80%; }
+    100% { background-position: 0% 0%, 100% 0%, 50% 100%; }
   }
 
   .rainbow-text {
@@ -135,7 +158,15 @@ const animationStyles = `
 const S = {
   app: {
     minHeight: "100vh",
-    background: COLORS.bg,
+    background: `
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0, 255, 136, 0.12) 0%, transparent 50%),
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(124, 58, 237, 0.1) 0%, transparent 50%),
+      radial-gradient(ellipse 70% 60% at 50% 100%, rgba(0, 191, 255, 0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #0a0f14 0%, #07090f 50%, #050608 100%)
+    `,
+    backgroundSize: "200% 200%, 200% 200%, 200% 200%, 100% 100%",
+    backgroundAttachment: "fixed",
+    animation: "gradientMove 30s ease infinite",
     color: COLORS.text,
     fontFamily: "'Space Grotesk', 'Segoe UI', sans-serif",
     position: "relative",
@@ -252,17 +283,12 @@ export default function App() {
     setData(null);
     setEvents([]);
     try {
-      const [userRes, reposRes, eventsRes] = await Promise.all([
-        axios.get(`https://api.github.com/users/${username}`),
-        axios.get(
-          `https://api.github.com/users/${username}/repos?per_page=100&sort=stargazers_count`
-        ),
-        axios
-          .get(`https://api.github.com/users/${username}/events?per_page=100`)
-          .catch(() => ({ data: [] })),
-      ]);
-      const user = userRes.data;
-      const repos = reposRes.data;
+      const res = await axios.get(
+        `/api/github?username=${encodeURIComponent(username)}`
+      );
+      const user = res.data.user;
+      const repos = res.data.repos;
+      const events = res.data.events;
       const totalStars = repos.reduce(
         (s, r) => s + r.stargazers_count,
         0
@@ -303,7 +329,7 @@ export default function App() {
           topics: r.topics || [],
         }));
 
-      setEvents(eventsRes.data);
+      setEvents(events);
       setData({
         user,
         repos,
@@ -333,10 +359,13 @@ export default function App() {
   return (
     <div style={S.app} className="grid-bg">
       <style>{animationStyles}</style>
+      <ScrollProgressBar />
+      <MouseSpotlight />
+      <CustomCursor />
 
       <div style={S.hero}>
         <div className="glow-line" />
-        <div className="rainbow-text" style={S.logo}>
+        <div className="rainbow-text" style={{ ...S.logo, animation: "float 3s ease-in-out infinite, gradientShift 8s ease infinite" }}>
           GitStats
         </div>
         <div style={S.subtitle}>
@@ -351,14 +380,14 @@ export default function App() {
             onChange={(e) => setUsername(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && fetchData()}
           />
-          <button
+          <MagneticButton
             className="btn-primary"
             style={S.button}
             onClick={fetchData}
             disabled={loading}
           >
             <span>⚡</span> Analiz Et
-          </button>
+          </MagneticButton>
         </div>
       </div>
 
@@ -452,11 +481,8 @@ export default function App() {
                   desc: "Son aktivitelerini zaman akışıyla görüntüle.",
                 },
               ].map((f, i) => (
-                <div
-                  key={i}
-                  className="feature-card"
-                  style={S.featureCard}
-                >
+                <ScrollReveal key={i} delay={i * 0.1}>
+                  <TiltCard className="feature-card" style={{ ...S.featureCard, height: "100%" }}>
                   <div
                     style={{
                       fontSize: "44px",
@@ -484,7 +510,8 @@ export default function App() {
                   >
                     {f.desc}
                   </p>
-                </div>
+                </TiltCard>
+              </ScrollReveal>
               ))}
             </div>
           </div>
@@ -500,51 +527,53 @@ export default function App() {
               user={data.user}
             />
 
-            <div
-              style={{
-                display: "flex",
-                gap: "8px",
-                flexWrap: "wrap",
-                marginBottom: "28px",
-                padding: "6px",
-                background: "rgba(13,17,23,0.85)",
-                borderRadius: "16px",
-                border: "1px solid rgba(255,255,255,0.07)",
-              }}
-            >
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  className="tab-btn"
-                  onClick={() => setActiveTab(tab.id)}
-                  style={{
-                    flex: 1,
-                    padding: "10px 16px",
-                    borderRadius: "12px",
-                    fontSize: "13px",
-                    fontWeight: "600",
-                    border: "none",
-                    background:
-                      activeTab === tab.id
-                        ? "rgba(0,255,136,0.12)"
-                        : "transparent",
-                    color:
-                      activeTab === tab.id
-                        ? COLORS.accent
-                        : COLORS.muted,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "6px",
-                    transition: "all 0.2s ease",
-                  }}
-                >
-                  <span>{tab.icon}</span>
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <ScrollReveal>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "8px",
+                  flexWrap: "wrap",
+                  marginBottom: "28px",
+                  padding: "6px",
+                  background: "rgba(13,17,23,0.85)",
+                  borderRadius: "16px",
+                  border: "1px solid rgba(255,255,255,0.07)",
+                }}
+              >
+                {tabs.map((tab) => (
+                  <MagneticButton
+                    key={tab.id}
+                    className="tab-btn"
+                    onClick={() => setActiveTab(tab.id)}
+                    style={{
+                      flex: 1,
+                      padding: "10px 16px",
+                      borderRadius: "12px",
+                      fontSize: "13px",
+                      fontWeight: "600",
+                      border: "none",
+                      background:
+                        activeTab === tab.id
+                          ? "rgba(0,255,136,0.12)"
+                          : "transparent",
+                      color:
+                        activeTab === tab.id
+                          ? COLORS.accent
+                          : COLORS.muted,
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "6px",
+                      transition: "all 0.2s ease",
+                    }}
+                  >
+                    <span>{tab.icon}</span>
+                    {tab.label}
+                  </MagneticButton>
+                ))}
+              </div>
+            </ScrollReveal>
 
             {activeTab === "overview" && (
               <>
@@ -566,32 +595,36 @@ export default function App() {
                   }}
                 >
                   {data.languages.length > 0 && chartReady && (
-                    <div
-                      style={S.card}
-                      className="card-hover fade-up"
-                    >
-                      <div className="glow-line" />
-                      <div style={S.cardTitle}>
-                        🛠️ Kullanılan Teknolojiler
-                      </div>
-                      <LangPieChart
-                        languages={data.languages}
-                        totalRepos={data.repos.length}
-                      />
-                    </div>
+                    <ScrollReveal>
+                      <TiltCard
+                        style={S.card}
+                        className="card-hover fade-up"
+                      >
+                        <div className="glow-line" />
+                        <div style={S.cardTitle}>
+                          🛠️ Kullanılan Teknolojiler
+                        </div>
+                        <LangPieChart
+                          languages={data.languages}
+                          totalRepos={data.repos.length}
+                        />
+                      </TiltCard>
+                    </ScrollReveal>
                   )}
 
                   {events.length > 0 && (
-                    <div
-                      style={S.card}
-                      className="card-hover fade-up"
-                    >
-                      <div className="glow-line" />
-                      <div style={S.cardTitle}>
-                        📋 Son Aktiviteler
-                      </div>
-                      <RecentActivity events={events} />
-                    </div>
+                    <ScrollReveal delay={0.1}>
+                      <TiltCard
+                        style={S.card}
+                        className="card-hover fade-up"
+                      >
+                        <div className="glow-line" />
+                        <div style={S.cardTitle}>
+                          📋 Son Aktiviteler
+                        </div>
+                        <RecentActivity events={events} />
+                      </TiltCard>
+                    </ScrollReveal>
                   )}
                 </div>
               </>

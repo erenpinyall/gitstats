@@ -1,4 +1,5 @@
 import { COLORS } from "../constants";
+import { ScrollReveal, TiltCard, AnimatedCounter } from "./InteractiveEffects";
 
 const S = {
   card: {
@@ -227,49 +228,50 @@ export function ProfileScore({ events, repos, totalStars, totalForks, user }) {
   const { label, color, emoji } = getScoreLabel(score);
 
   return (
-    <div style={S.card} className="card-hover fade-up">
-      <div className="glow-line" />
-      <div style={S.cardTitle}>🏅 Profil Skoru</div>
-      <div style={{ display: "flex", alignItems: "center", gap: "32px", flexWrap: "wrap" }}>
-        <div style={{ textAlign: "center", minWidth: "140px" }}>
-          <div style={{ position: "relative", width: "120px", height: "120px", margin: "0 auto" }}>
-            <svg viewBox="0 0 120 120" style={{ transform: "rotate(-90deg)" }}>
-              <circle
-                cx="60" cy="60" r="52"
-                fill="none"
-                stroke="rgba(255,255,255,0.06)"
-                strokeWidth="8"
-              />
-              <circle
-                cx="60" cy="60" r="52"
-                fill="none"
-                stroke={color}
-                strokeWidth="8"
-                strokeDasharray={`${(score / 100) * 327} 327`}
-                strokeLinecap="round"
-                style={{ transition: "stroke-dasharray 1s ease" }}
-              />
-            </svg>
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <span style={{ fontSize: "28px", fontWeight: "700", color }}>{score}</span>
-              <span style={{ fontSize: "10px", color: COLORS.muted }}>/100</span>
+    <ScrollReveal>
+      <TiltCard style={S.card} className="card-hover fade-up">
+        <div className="glow-line" />
+        <div style={S.cardTitle}>🏅 Profil Skoru</div>
+        <div style={{ display: "flex", alignItems: "center", gap: "32px", flexWrap: "wrap" }}>
+          <div style={{ textAlign: "center", minWidth: "140px" }}>
+            <div style={{ position: "relative", width: "120px", height: "120px", margin: "0 auto" }}>
+              <svg viewBox="0 0 120 120" style={{ transform: "rotate(-90deg)" }}>
+                <circle
+                  cx="60" cy="60" r="52"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.06)"
+                  strokeWidth="8"
+                />
+                <circle
+                  cx="60" cy="60" r="52"
+                  fill="none"
+                  stroke={color}
+                  strokeWidth="8"
+                  strokeDasharray={`${(score / 100) * 327} 327`}
+                  strokeLinecap="round"
+                  style={{ transition: "stroke-dasharray 1s ease" }}
+                />
+              </svg>
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <span style={{ fontSize: "28px", fontWeight: "700", color }}><AnimatedCounter value={score} /></span>
+                <span style={{ fontSize: "10px", color: COLORS.muted }}>/100</span>
+              </div>
+            </div>
+            <div style={{ marginTop: "10px", fontSize: "14px", fontWeight: "600", color }}>
+              {emoji} {label}
             </div>
           </div>
-          <div style={{ marginTop: "10px", fontSize: "14px", fontWeight: "600", color }}>
-            {emoji} {label}
-          </div>
-        </div>
 
-        <div style={{ flex: 1, minWidth: "200px", display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div style={{ flex: 1, minWidth: "200px", display: "flex", flexDirection: "column", gap: "12px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: "rgba(0,255,136,0.04)", borderRadius: "10px" }}>
             <span style={{ fontSize: "13px", color: COLORS.muted }}>Güncel Seri</span>
             <span style={{ fontSize: "15px", fontWeight: "700", color: streak.current > 0 ? COLORS.accent : COLORS.muted }}>
@@ -288,9 +290,10 @@ export function ProfileScore({ events, repos, totalStars, totalForks, user }) {
               📊 {streak.totalActiveDays} gün
             </span>
           </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </TiltCard>
+    </ScrollReveal>
   );
 }
 
@@ -300,21 +303,23 @@ export function AIAnalysis({ user, repos, totalStars, languages, events }) {
   const analysis = getAdvancedAIAnalysis(user, repos, totalStars, languages, repos.length, streak, score);
 
   return (
-    <div style={S.card} className="card-hover fade-up">
-      <div className="glow-line" />
-      <div style={S.cardTitle}>🤖 AI Destekli Profil Analizi</div>
-      {analysis.map((item, idx) => (
-        <div key={idx} style={S.analysisItem}>
-          <div
-            style={{
-              fontWeight: "600",
-              color: COLORS.accent,
-              marginBottom: "6px",
-              fontSize: "14px",
-            }}
-          >
-            {item.title}
-          </div>
+    <ScrollReveal>
+      <TiltCard style={S.card} className="card-hover fade-up">
+        <div className="glow-line" />
+        <div style={S.cardTitle}>🤖 AI Destekli Profil Analizi</div>
+        {analysis.map((item, idx) => (
+          <ScrollReveal key={idx} delay={idx * 0.05}>
+            <div style={S.analysisItem}>
+              <div
+                style={{
+                  fontWeight: "600",
+                  color: COLORS.accent,
+                  marginBottom: "6px",
+                  fontSize: "14px",
+                }}
+              >
+                {item.title}
+              </div>
           <div
             style={{
               lineHeight: "1.65",
@@ -324,8 +329,10 @@ export function AIAnalysis({ user, repos, totalStars, languages, events }) {
           >
             {item.content}
           </div>
-        </div>
-      ))}
-    </div>
+            </div>
+          </ScrollReveal>
+        ))}
+      </TiltCard>
+    </ScrollReveal>
   );
 }

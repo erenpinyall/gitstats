@@ -1,4 +1,5 @@
 import { COLORS, EVENT_ICONS, EVENT_LABELS } from "../constants";
+import { ScrollReveal } from "./InteractiveEffects";
 
 function timeAgo(dateStr) {
   const now = Date.now();
@@ -64,23 +65,23 @@ export function RecentActivity({ events }) {
           const description = getEventDescription(event);
 
           return (
-            <div
-              key={event.id || idx}
-              className="repo-row"
-              style={{
-                padding: "12px 16px",
-                display: "flex",
-                alignItems: "center",
-                gap: "14px",
-                borderBottom: idx < recent.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none",
-              }}
-              onClick={() => {
-                if (event.repo?.name) {
-                  const [owner, repo] = event.repo.name.split("/");
-                  window.open(`https://github.com/${owner}/${repo}`, "_blank");
-                }
-              }}
-            >
+            <ScrollReveal key={event.id || idx} delay={idx * 0.02}>
+              <div
+                className="repo-row"
+                style={{
+                  padding: "12px 16px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "14px",
+                  borderBottom: idx < recent.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none",
+                }}
+                onClick={() => {
+                  if (event.repo?.name) {
+                    const [owner, repo] = event.repo.name.split("/");
+                    window.open(`https://github.com/${owner}/${repo}`, "_blank");
+                  }
+                }}
+              >
               <span style={{ fontSize: "20px", flexShrink: 0, width: "28px", textAlign: "center" }}>
                 {icon}
               </span>
@@ -92,7 +93,8 @@ export function RecentActivity({ events }) {
                   {label} · {timeAgo(event.created_at)}
                 </div>
               </div>
-            </div>
+              </div>
+            </ScrollReveal>
           );
         })}
       </div>

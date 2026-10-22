@@ -1,4 +1,5 @@
 import { COLORS, LANG_META } from "../constants";
+import { ScrollReveal, TiltCard } from "./InteractiveEffects";
 
 export function RepoPodium({ repos }) {
   if (!repos || repos.length === 0) return null;
@@ -48,34 +49,32 @@ export function RepoPodium({ repos }) {
           );
         const langColor = LANG_META[repo.language]?.color || "#888";
         return (
-          <div
-            key={repo.name}
-            style={{
-              flex: 1,
-              maxWidth: "230px",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: "10px",
-            }}
-          >
+          <ScrollReveal key={repo.name} delay={idx * 0.1} style={{ flex: 1, maxWidth: "230px" }}>
             <div
-              className="podium-card"
-              onClick={() => window.open(repo.url, "_blank")}
               style={{
-                width: "100%",
-                padding: "16px 14px",
-                borderRadius: "18px",
-                background: "rgba(13,17,23,0.95)",
-                border: `1px solid ${borders[idx]}`,
-                textAlign: "center",
-                cursor: "pointer",
-                boxShadow: `0 4px 20px ${borders[idx]}44`,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "10px",
               }}
             >
-              <div style={{ fontSize: "24px", marginBottom: "8px" }}>
-                {medals[idx]}
-              </div>
+              <TiltCard
+                className="podium-card"
+                onClick={() => window.open(repo.url, "_blank")}
+                style={{
+                  width: "100%",
+                  padding: "16px 14px",
+                  borderRadius: "18px",
+                  background: "rgba(13,17,23,0.95)",
+                  border: `1px solid ${borders[idx]}`,
+                  textAlign: "center",
+                  cursor: "pointer",
+                  boxShadow: `0 4px 20px ${borders[idx]}44`,
+                }}
+              >
+                <div style={{ fontSize: "24px", marginBottom: "8px" }}>
+                  {medals[idx]}
+                </div>
               <div
                 style={{
                   fontSize: "14px",
@@ -157,7 +156,7 @@ export function RepoPodium({ repos }) {
                 />
                 {repo.language}
               </div>
-            </div>
+            </TiltCard>
 
             <div
               className="podium-bar"
@@ -179,6 +178,7 @@ export function RepoPodium({ repos }) {
               {rankNums[idx]}
             </div>
           </div>
+        </ScrollReveal>
         );
       })}
     </div>
@@ -191,26 +191,26 @@ export function RepoList({ repos }) {
   return (
     <div>
       {repos.map((repo, idx) => (
-        <div
-          key={idx}
-          className="repo-row"
-          style={{
-            padding: "16px 20px",
-            borderBottom:
-              idx < repos.length - 1
-                ? "1px solid rgba(255,255,255,0.05)"
-                : "none",
-          }}
-          onClick={() => window.open(repo.url, "_blank")}
-        >
+        <ScrollReveal key={idx} delay={idx * 0.02}>
           <div
+            className="repo-row"
             style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-start",
-              gap: "12px",
+              padding: "16px 20px",
+              borderBottom:
+                idx < repos.length - 1
+                  ? "1px solid rgba(255,255,255,0.05)"
+                  : "none",
             }}
+            onClick={() => window.open(repo.url, "_blank")}
           >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                gap: "12px",
+              }}
+            >
             <div style={{ flex: 1, minWidth: 0 }}>
               <div
                 style={{
@@ -401,8 +401,9 @@ export function RepoList({ repos }) {
             >
               ↗
             </span>
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
       ))}
     </div>
   );

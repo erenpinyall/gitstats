@@ -1,4 +1,5 @@
 import { COLORS } from "../constants";
+import { ScrollReveal, TiltCard, AnimatedCounter } from "./InteractiveEffects";
 
 const S = {
   profileCard: {
@@ -52,14 +53,15 @@ const S = {
 
 export function ProfileCard({ user, repos }) {
   return (
-    <div style={S.profileCard} className="fade-up card-hover">
-      <div className="glow-line" />
-      <img
-        src={user.avatar_url}
-        alt="avatar"
-        style={S.avatar}
-        className="avatar-img"
-      />
+    <ScrollReveal>
+      <TiltCard style={S.profileCard} className="fade-up card-hover">
+        <div className="glow-line" />
+        <img
+          src={user.avatar_url}
+          alt="avatar"
+          style={S.avatar}
+          className="avatar-img"
+        />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
@@ -133,7 +135,8 @@ export function ProfileCard({ user, repos }) {
           )}
         </div>
       </div>
-    </div>
+      </TiltCard>
+    </ScrollReveal>
   );
 }
 
@@ -156,14 +159,14 @@ export function StatsGrid({ repos, totalStars, totalForks, user }) {
       }}
     >
       {stats.map((s, i) => (
-        <div
-          key={i}
-          className={`stat-card fade-up fade-up-${i + 1}`}
-          style={S.statCard}
-        >
-          <div style={S.statNum}>
-            {s.value.toLocaleString("tr-TR")}
-          </div>
+        <ScrollReveal key={i} delay={i * 0.05}>
+          <TiltCard
+            className={`stat-card fade-up fade-up-${i + 1}`}
+            style={S.statCard}
+          >
+            <div style={S.statNum}>
+              <AnimatedCounter value={s.value} />
+            </div>
           <div
             style={{
               marginTop: "8px",
@@ -173,7 +176,8 @@ export function StatsGrid({ repos, totalStars, totalForks, user }) {
           >
             {s.label}
           </div>
-        </div>
+          </TiltCard>
+        </ScrollReveal>
       ))}
     </div>
   );

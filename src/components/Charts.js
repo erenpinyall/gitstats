@@ -469,8 +469,8 @@ export function ActivityChart({ username }) {
     setLoading(true);
     import("axios").then(({ default: axios }) =>
       axios
-        .get(`https://api.github.com/users/${username}/events?per_page=100`)
-        .then((res) => setAllEvents(res.data))
+        .get(`/api/github?username=${encodeURIComponent(username)}&type=events`)
+        .then((res) => setAllEvents(res.data.events || []))
         .catch(() => {})
         .finally(() => setLoading(false))
     );
