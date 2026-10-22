@@ -16,7 +16,6 @@ import {
   ScrollReveal,
   TiltCard,
   MagneticButton,
-  CustomCursor,
   ScrollProgressBar,
 } from "./components/InteractiveEffects";
 
@@ -47,14 +46,6 @@ const animationStyles = `
     0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
     50% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.6); }
   }
-  @keyframes gradientMove {
-    0% { background-position: 0% 0%, 100% 0%, 50% 100%; }
-    25% { background-position: 100% 30%, 0% 70%, 30% 40%; }
-    50% { background-position: 60% 100%, 40% 30%, 80% 10%; }
-    75% { background-position: 30% 60%, 70% 40%, 10% 90%; }
-    100% { background-position: 0% 0%, 100% 0%, 50% 100%; }
-  }
-
   .rainbow-text {
     background: linear-gradient(270deg, #00ff88, #7c3aed, #ff6b6b, #00bfff, #00ff88);
     background-size: 400% 400%;
@@ -159,13 +150,11 @@ const S = {
   app: {
     minHeight: "100vh",
     background: `
-      radial-gradient(ellipse 100% 70% at 0% 0%, rgba(0, 255, 136, 0.22) 0%, transparent 50%),
-      radial-gradient(ellipse 80% 60% at 100% 0%, rgba(124, 58, 237, 0.2) 0%, transparent 50%),
-      radial-gradient(ellipse 90% 80% at 50% 100%, rgba(0, 191, 255, 0.18) 0%, transparent 60%),
-      linear-gradient(135deg, #111827 0%, #07090f 50%, #030405 100%)
+      radial-gradient(ellipse 80% 55% at 5% 0%, rgba(0, 255, 136, 0.16) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 50% at 100% 5%, rgba(124, 58, 237, 0.14) 0%, transparent 55%),
+      radial-gradient(ellipse 90% 70% at 50% 100%, rgba(0, 191, 255, 0.12) 0%, transparent 60%)
     `,
-    backgroundSize: "300% 300%, 300% 300%, 300% 300%, 100% 100%",
-    backgroundAttachment: "fixed",
+    backgroundRepeat: "no-repeat",
     color: COLORS.text,
     fontFamily: "'Space Grotesk', 'Segoe UI', sans-serif",
     position: "relative",
@@ -360,7 +349,6 @@ export default function App() {
       <style>{animationStyles}</style>
       <ScrollProgressBar />
       <MouseSpotlight />
-      <CustomCursor />
 
       <div style={S.hero}>
         <div className="glow-line" />
