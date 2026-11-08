@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   LineChart,
   Line,
@@ -9,181 +9,85 @@ import {
   CartesianGrid,
   Area,
 } from "recharts";
-import { COLORS, LANG_META, FALLBACK_COLORS } from "../constants";
+import { COLORS, EVENT_TITLES, langColor } from "../constants";
 
-export function LangPieChart({ languages, totalRepos }) {
-  const canvasRef = useRef(null);
-  const chartRef = useRef(null);
+/* ---------------------------------------------------------
+   Dil kompozisyonu — halka grafik yerine baskı şeridi
+   --------------------------------------------------------- */
 
-  useEffect(() => {
-    if (!canvasRef.current || !languages.length) return;
-    if (typeof window.Chart === "undefined") return;
-    const colors = languages.map(
-      (l, i) =>
-        LANG_META[l.name]?.color ||
-        FALLBACK_COLORS[i % FALLBACK_COLORS.length]
-    );
-    const icons = languages.map(
-      (l) => LANG_META[l.name]?.icon || l.name.slice(0, 2).toUpperCase()
-    );
-    const texts = languages.map((l) => LANG_META[l.name]?.text || "#fff");
-
-    if (chartRef.current) chartRef.current.destroy();
-    chartRef.current = new window.Chart(canvasRef.current, {
-      type: "doughnut",
-      data: {
-        labels: languages.map((l) => l.name),
-        datasets: [
-          {
-            data: languages.map((l) => l.count),
-            backgroundColor: colors,
-            borderColor: "transparent",
-            borderWidth: 0,
-            hoverOffset: 24,
-          },
-          {
-            data: languages.map((l) => l.count),
-            backgroundColor: colors.map((c) => c + "30"),
-            borderColor: "transparent",
-            borderWidth: 0,
-            weight: 0.15,
-            hoverOffset: 0,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: "50%",
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            filter: (item) => item.datasetIndex === 0,
-            callbacks: {
-              label: (ctx) => {
-                const pct = ((ctx.parsed / totalRepos) * 100).toFixed(1);
-                return ` ${ctx.label}: projelerin %${pct}'i`;
-              },
-            },
-            backgroundColor: "#0d1117",
-            borderColor: "#00ff88",
-            borderWidth: 1,
-            titleColor: "#e6edf3",
-            bodyColor: "#7d8590",
-            padding: 12,
-            cornerRadius: 10,
-          },
-        },
-        animation: {
-          animateRotate: true,
-          animateScale: true,
-          duration: 1000,
-          easing: "easeInOutQuart",
-        },
-      },
-      plugins: [
-        {
-          id: "iconLabels",
-          afterDatasetsDraw(chart) {
-            const { ctx } = chart;
-            const meta = chart.getDatasetMeta(0);
-            meta.data.forEach((arc, i) => {
-              if (i >= languages.length) return;
-              const pct = languages[i].count / totalRepos;
-              if (pct < 0.05) return;
-              const angle = (arc.startAngle + arc.endAngle) / 2;
-              const r = (arc.outerRadius + arc.innerRadius) / 2;
-              const x = arc.x + Math.cos(angle) * r;
-              const y = arc.y + Math.sin(angle) * r;
-              ctx.save();
-              ctx.fillStyle = texts[i];
-              ctx.font = "bold 10px 'JetBrains Mono', monospace";
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(icons[i], x, y);
-              ctx.restore();
-            });
-          },
-        },
-      ],
-    });
-    return () => chartRef.current?.destroy();
-  }, [languages, totalRepos]);
+export function LanguageComposition({ languages, totalRepos }) {
+  if (!languages?.length) return null;
+  const total = totalRepos || languages.reduce((s, l) => s + l.count, 0);
 
   return (
     <div>
       <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "8px",
-          marginBottom: "24px",
-        }}
+        className="langbar"
+        role="img"
+        aria-label={languages
+          .map((l) => `${l.name} yüzde ${Math.round((l.count / total) * 100)}`)
+          .join(", ")}
       >
+        {languages.map((l, i) => (
+          <div
+            key={l.name}
+            className="langbar__seg"
+            style={{
+              width: `${(l.count / total) * 100}%`,
+              background: langColor(l.name, i),
+            }}
+            title={`${l.name}: ${l.count} repo`}
+          />
+        ))}
+      </div>
+
+      <div className="legend">
         {languages.map((l, i) => {
-          const color =
-            LANG_META[l.name]?.color ||
-            FALLBACK_COLORS[i % FALLBACK_COLORS.length];
-          const pct = ((l.count / totalRepos) * 100).toFixed(1);
+          const pct = (l.count / total) * 100;
           return (
-            <span
-              key={l.name}
-              className="lang-badge"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "7px",
-                fontSize: "12px",
-                color: COLORS.muted,
-                background: "rgba(255,255,255,0.04)",
-                padding: "5px 13px",
-                borderRadius: "20px",
-                border: "1px solid rgba(255,255,255,0.08)",
-              }}
-            >
-              <span
-                style={{
-                  width: "10px",
-                  height: "10px",
-                  borderRadius: "3px",
-                  background: color,
-                  display: "inline-block",
-                  flexShrink: 0,
-                }}
-              />
-              <b style={{ fontWeight: "600", color: COLORS.text }}>
-                {l.name}
-              </b>
-              <span style={{ color, fontWeight: "700" }}>%{pct}</span>
-            </span>
+            <div className="legend__row" key={l.name}>
+              <span className="legend__dot" style={{ background: langColor(l.name, i) }} />
+              <span className="legend__name">{l.name}</span>
+              <span className="legend__count">{l.count} repo</span>
+              <span className="legend__pct">%{pct.toFixed(pct < 10 ? 1 : 0)}</span>
+            </div>
           );
         })}
-      </div>
-      <div style={{ display: "flex", justifyContent: "center" }}>
-        <div
-          style={{
-            position: "relative",
-            height: "300px",
-            width: "100%",
-            maxWidth: "480px",
-          }}
-        >
-          <canvas ref={canvasRef} />
-        </div>
       </div>
     </div>
   );
 }
+
+/* ---------------------------------------------------------
+   Katkı ısı haritası — gravür nokta ızgarası
+   --------------------------------------------------------- */
+
+const HEAT_STEPS = [
+  "rgba(22,23,27,0.045)",
+  "rgba(22,23,27,0.20)",
+  "rgba(22,23,27,0.36)",
+  "rgba(22,23,27,0.56)",
+  "rgba(22,23,27,0.82)",
+];
+
+const MONTHS = [
+  "Oca", "Şub", "Mar", "Nis", "May", "Haz",
+  "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara",
+];
 
 export function HeatMap({ events }) {
   if (!events || events.length === 0) return null;
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+
+  const start = new Date(today);
+  start.setDate(start.getDate() - 364);
+  const mondayOffset = (start.getDay() + 6) % 7;
+  start.setDate(start.getDate() - mondayOffset);
+
   const days = {};
-  for (let i = 364; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
+  for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
     days[d.toISOString().slice(0, 10)] = 0;
   }
   events.forEach((e) => {
@@ -193,106 +97,72 @@ export function HeatMap({ events }) {
 
   const entries = Object.entries(days);
   const maxVal = Math.max(...Object.values(days), 1);
-  const totalActive = Object.values(days).filter((v) => v > 0).length;
+  const activeDays = Object.values(days).filter((v) => v > 0).length;
 
-  const getColor = (val) => {
-    if (val === 0) return "rgba(255,255,255,0.04)";
-    const i = val / maxVal;
-    if (i < 0.25) return "rgba(0,255,136,0.2)";
-    if (i < 0.5) return "rgba(0,255,136,0.45)";
-    if (i < 0.75) return "rgba(0,255,136,0.7)";
-    return "#00ff88";
+  const step = (val) => {
+    if (val === 0) return HEAT_STEPS[0];
+    const i = Math.min(4, 1 + Math.floor((val / maxVal) * 3.999));
+    return HEAT_STEPS[i];
   };
 
-  const months = [
-    "Oca", "Şub", "Mar", "Nis", "May", "Haz",
-    "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara",
-  ];
   const weeks = [];
-  for (let i = 0; i < entries.length; i += 7)
-    weeks.push(entries.slice(i, i + 7));
+  for (let i = 0; i < entries.length; i += 7) {
+    const week = entries.slice(i, i + 7);
+    if (week.length) weeks.push(week);
+  }
 
   const monthLabels = [];
   weeks.forEach((week, wi) => {
     const d = new Date(week[0][0]);
-    if (d.getDate() <= 7)
-      monthLabels.push({ idx: wi, label: months[d.getMonth()] });
+    if (d.getDate() <= 7) monthLabels.push({ idx: wi, label: MONTHS[d.getMonth()] });
   });
 
   return (
     <div>
-      <div style={{ fontSize: "13px", color: COLORS.muted, marginBottom: "14px" }}>
-        Son 365 günde{" "}
-        <b style={{ color: COLORS.accent }}>{totalActive} gün</b> aktif olmuşsun
+      <div className="chart-note">
+        <span>
+          Son 52 haftada <b>{activeDays} gün</b> aktif
+        </span>
+        <span>En yoğun gün {maxVal} olay</span>
+        <span>GitHub olay akışı son 90 günü kapsar</span>
       </div>
-      <div style={{ overflowX: "auto", paddingBottom: "8px" }}>
-        <div style={{ display: "flex", marginBottom: "4px" }}>
+
+      <div className="heat">
+        <div className="heat__months" aria-hidden="true">
           {weeks.map((_, wi) => {
             const ml = monthLabels.find((m) => m.idx === wi);
             return (
-              <div
-                key={wi}
-                style={{
-                  width: "14px",
-                  flexShrink: 0,
-                  fontSize: "9px",
-                  color: COLORS.muted,
-                }}
-              >
+              <div key={wi} className="heat__month">
                 {ml ? ml.label : ""}
               </div>
             );
           })}
         </div>
-        <div style={{ display: "flex", gap: "2px" }}>
+        <div className="heat__grid">
           {weeks.map((week, wi) => (
-            <div
-              key={wi}
-              style={{ display: "flex", flexDirection: "column", gap: "2px" }}
-            >
+            <div className="heat__week" key={wi}>
               {week.map(([date, count]) => (
                 <div
                   key={date}
-                  className="heat-cell"
-                  title={`${date}: ${count} aktivite`}
-                  style={{
-                    width: "12px",
-                    height: "12px",
-                    borderRadius: "2px",
-                    background: getColor(count),
-                    border: "1px solid rgba(255,255,255,0.04)",
-                  }}
+                  className="heat__cell"
+                  title={`${date}: ${count} olay`}
+                  style={{ background: step(count) }}
                 />
               ))}
             </div>
           ))}
         </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "4px",
-            marginTop: "10px",
-            fontSize: "10px",
-            color: COLORS.muted,
-          }}
-        >
+        <div className="heat__scale">
           <span>Az</span>
-          {[
-            "rgba(255,255,255,0.04)",
-            "rgba(0,255,136,0.2)",
-            "rgba(0,255,136,0.45)",
-            "rgba(0,255,136,0.7)",
-            "#00ff88",
-          ].map((c, i) => (
-            <div
+          {HEAT_STEPS.map((c, i) => (
+            <span
               key={i}
               style={{
-                width: "11px",
-                height: "11px",
-                borderRadius: "2px",
+                width: 10,
+                height: 10,
                 background: c,
-                border: "1px solid rgba(255,255,255,0.06)",
+                border: "1px solid rgba(22,23,27,0.12)",
+                display: "inline-block",
               }}
             />
           ))}
@@ -303,11 +173,15 @@ export function HeatMap({ events }) {
   );
 }
 
+/* ---------------------------------------------------------
+   Saatlik / günlük ritim
+   --------------------------------------------------------- */
+
 export function CommitTimeHeatmap({ events }) {
   if (!events || events.length === 0) return null;
 
   const hours = Array(24).fill(0);
-  const dayNames = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  const dayNames = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
   const dayActivity = Array(7).fill(0);
 
   events.forEach((e) => {
@@ -318,84 +192,53 @@ export function CommitTimeHeatmap({ events }) {
 
   const maxHour = Math.max(...hours, 1);
   const maxDay = Math.max(...dayActivity, 1);
-
-  const getBarColor = (val, max) => {
-    const ratio = val / max;
-    if (ratio === 0) return "rgba(255,255,255,0.04)";
-    if (ratio < 0.25) return "rgba(0,255,136,0.25)";
-    if (ratio < 0.5) return "rgba(0,255,136,0.45)";
-    if (ratio < 0.75) return "rgba(0,255,136,0.7)";
-    return COLORS.accent;
-  };
-
   const peakHour = hours.indexOf(Math.max(...hours));
   const peakDay = dayNames[dayActivity.indexOf(Math.max(...dayActivity))];
 
   return (
     <div>
-      <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", marginBottom: "20px" }}>
-        <div style={{ fontSize: "13px", color: COLORS.muted }}>
-          En aktif saat: <b style={{ color: COLORS.accent }}>{peakHour}:00 - {peakHour + 1}:00</b>
-        </div>
-        <div style={{ fontSize: "13px", color: COLORS.muted }}>
-          En aktif gün: <b style={{ color: COLORS.accent4 }}>{peakDay}</b>
-        </div>
+      <div className="chart-note">
+        <span>
+          En aktif saat <b>{String(peakHour).padStart(2, "0")}:00</b>
+        </span>
+        <span>
+          En aktif gün <b>{peakDay}</b>
+        </span>
       </div>
 
-      <div style={{ marginBottom: "24px" }}>
-        <div style={{ fontSize: "12px", color: COLORS.muted, marginBottom: "10px", fontWeight: "600" }}>
-          Saatlik Aktivite
+      <div style={{ marginBottom: 24 }}>
+        <div className="tally__label" style={{ margin: "0 0 10px" }}>
+          Saatlik dağılım
         </div>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: "3px", height: "80px" }}>
+        <div className="hist">
           {hours.map((count, h) => (
             <div
               key={h}
-              title={`${h}:00 - ${count} aktivite`}
-              style={{
-                flex: 1,
-                height: `${Math.max((count / maxHour) * 100, 3)}%`,
-                background: getBarColor(count, maxHour),
-                borderRadius: "3px 3px 0 0",
-                transition: "height 0.3s ease, background 0.2s ease",
-                cursor: "pointer",
-                minWidth: "8px",
-              }}
+              className="hist__bar"
+              title={`${h}:00 — ${count} olay`}
+              style={{ height: `${Math.max((count / maxHour) * 100, 2)}%` }}
             />
           ))}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "4px" }}>
+        <div className="hist__axis" aria-hidden="true">
           {[0, 6, 12, 18, 23].map((h) => (
-            <span key={h} style={{ fontSize: "9px", color: COLORS.muted }}>{h}h</span>
+            <span key={h}>{String(h).padStart(2, "0")}:00</span>
           ))}
         </div>
       </div>
 
       <div>
-        <div style={{ fontSize: "12px", color: COLORS.muted, marginBottom: "10px", fontWeight: "600" }}>
-          Günlük Aktivite
+        <div className="tally__label" style={{ margin: "0 0 10px" }}>
+          Günlük dağılım
         </div>
-        <div style={{ display: "flex", gap: "6px" }}>
+        <div className="daybars">
           {dayNames.map((name, d) => (
-            <div
-              key={d}
-              title={`${name}: ${dayActivity[d]} aktivite`}
-              style={{
-                flex: 1,
-                textAlign: "center",
-              }}
-            >
+            <div className="daybars__col" key={d} title={`${name}: ${dayActivity[d]} olay`}>
               <div
-                style={{
-                  height: `${Math.max((dayActivity[d] / maxDay) * 60, 4)}px`,
-                  background: getBarColor(dayActivity[d], maxDay),
-                  borderRadius: "4px",
-                  marginBottom: "4px",
-                  transition: "height 0.3s ease",
-                }}
+                className="daybars__bar"
+                style={{ height: `${Math.max((dayActivity[d] / maxDay) * 52, 3)}px` }}
               />
-              <span style={{ fontSize: "9px", color: COLORS.muted }}>
-                {name.slice(0, 2)}
-              </span>
+              <span className="daybars__label">{name}</span>
             </div>
           ))}
         </div>
@@ -403,6 +246,21 @@ export function CommitTimeHeatmap({ events }) {
     </div>
   );
 }
+
+/* ---------------------------------------------------------
+   Olay türleri
+   --------------------------------------------------------- */
+
+const BAR_INKS = [
+  COLORS.vermilion,
+  COLORS.teal,
+  COLORS.ochre,
+  COLORS.indigo,
+  COLORS.olive,
+  COLORS.plum,
+  COLORS.petrol,
+  COLORS.rust,
+];
 
 export function ContributionTypeChart({ events }) {
   if (!events || events.length === 0) return null;
@@ -417,37 +275,31 @@ export function ContributionTypeChart({ events }) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8);
 
-  const barColors = [
-    COLORS.accent, COLORS.accent3, COLORS.accent4, COLORS.gold,
-    COLORS.accent2, "#f97316", "#06b6d4", "#e879f9",
-  ];
-
   const total = types.reduce((s, [, c]) => s + c, 0);
 
   return (
     <div>
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      <div className="chart-note">
+        <span>Son {events.length} olay</span>
+        <span>{types.length} tür</span>
+      </div>
+      <div className="hbars">
         {types.map(([type, count], i) => {
-          const pct = ((count / total) * 100).toFixed(1);
+          const pct = (count / total) * 100;
+          const label = EVENT_TITLES[type] || type.replace("Event", "");
           return (
-            <div key={type} style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-              <span style={{ fontSize: "12px", color: COLORS.muted, width: "120px", flexShrink: 0, textAlign: "right" }}>
-                {type.replace("Event", "")}
+            <div className="hbar" key={type}>
+              <span className="hbar__label" title={label}>
+                {label}
               </span>
-              <div style={{ flex: 1, height: "20px", background: "rgba(255,255,255,0.04)", borderRadius: "6px", overflow: "hidden" }}>
+              <div className="hbar__track">
                 <div
-                  style={{
-                    width: `${pct}%`,
-                    height: "100%",
-                    background: barColors[i % barColors.length],
-                    borderRadius: "6px",
-                    transition: "width 0.6s cubic-bezier(.34,1.2,.64,1)",
-                    minWidth: "2px",
-                  }}
+                  className="hbar__fill"
+                  style={{ width: `${pct}%`, background: BAR_INKS[i % BAR_INKS.length] }}
                 />
               </div>
-              <span style={{ fontSize: "12px", color: COLORS.muted, width: "50px" }}>
-                {count} <span style={{ color: barColors[i % barColors.length], fontWeight: "700" }}>({pct}%)</span>
+              <span className="hbar__val">
+                {count} · %{pct.toFixed(0)}
               </span>
             </div>
           );
@@ -457,14 +309,21 @@ export function ContributionTypeChart({ events }) {
   );
 }
 
-export function ActivityChart({ username }) {
+/* ---------------------------------------------------------
+   Aktivite eğrisi
+   --------------------------------------------------------- */
+
+export function ActivityChart({ username, initialEvents }) {
   const [mode, setMode] = useState("weekly");
   const [year, setYear] = useState(new Date().getFullYear());
-  const [chartData, setChartData] = useState([]);
+  const [allEvents, setAllEvents] = useState(initialEvents || []);
   const [loading, setLoading] = useState(false);
-  const [allEvents, setAllEvents] = useState([]);
 
   useEffect(() => {
+    if (initialEvents?.length) {
+      setAllEvents(initialEvents);
+      return;
+    }
     if (!username) return;
     setLoading(true);
     import("axios").then(({ default: axios }) =>
@@ -474,26 +333,20 @@ export function ActivityChart({ username }) {
         .catch(() => {})
         .finally(() => setLoading(false))
     );
-  }, [username]);
+  }, [username, initialEvents]);
 
-  useEffect(() => {
-    if (!allEvents.length) return;
-    buildChart();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allEvents, mode, year]);
+  const currentYear = new Date().getFullYear();
+  const years = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3];
 
-  function buildChart() {
-    const filtered = allEvents.filter((e) => {
-      if (mode === "yearly") return true;
-      return new Date(e.created_at).getFullYear() === year;
-    });
+  let chartData = [];
+  if (allEvents.length) {
+    const filtered = allEvents.filter(
+      (e) => mode === "yearly" || new Date(e.created_at).getFullYear() === year
+    );
 
     if (mode === "weekly") {
       const keys = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
-      const map = {};
-      keys.forEach((k) => {
-        map[k] = 0;
-      });
+      const map = Object.fromEntries(keys.map((k) => [k, 0]));
       filtered.forEach((e) => {
         const short = new Date(e.created_at).toLocaleDateString("tr-TR", {
           weekday: "short",
@@ -501,87 +354,63 @@ export function ActivityChart({ username }) {
         const key = short.charAt(0).toUpperCase() + short.slice(1, 3);
         if (map[key] !== undefined) map[key]++;
       });
-      setChartData(keys.map((k) => ({ label: k, aktivite: map[k] })));
+      chartData = keys.map((k) => ({ label: k, aktivite: map[k] }));
     } else if (mode === "monthly") {
-      const keys = [
-        "Oca", "Şub", "Mar", "Nis", "May", "Haz",
-        "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara",
-      ];
-      const map = {};
-      keys.forEach((k) => {
-        map[k] = 0;
-      });
+      const keys = MONTHS;
+      const map = Object.fromEntries(keys.map((k) => [k, 0]));
       filtered.forEach((e) => {
         map[keys[new Date(e.created_at).getMonth()]]++;
       });
-      setChartData(keys.map((k) => ({ label: k, aktivite: map[k] })));
+      chartData = keys.map((k) => ({ label: k, aktivite: map[k] }));
     } else {
       const map = {};
       allEvents.forEach((e) => {
         const y = new Date(e.created_at).getFullYear().toString();
         map[y] = (map[y] || 0) + 1;
       });
-      setChartData(
-        Object.entries(map)
-          .sort((a, b) => a[0] - b[0])
-          .map(([y, v]) => ({ label: y, aktivite: v }))
-      );
+      chartData = Object.entries(map)
+        .sort((a, b) => a[0] - b[0])
+        .map(([y, v]) => ({ label: y, aktivite: v }));
     }
   }
-
-  const currentYear = new Date().getFullYear();
-  const years = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3];
-
-  const tabStyle = (active) => ({
-    padding: "6px 16px",
-    borderRadius: "20px",
-    fontSize: "12px",
-    fontWeight: "600",
-    border: `1px solid ${active ? "rgba(0,255,136,0.5)" : "rgba(255,255,255,0.08)"}`,
-    background: active ? "rgba(0,255,136,0.1)" : "transparent",
-    color: active ? COLORS.accent : COLORS.muted,
-    cursor: "pointer",
-  });
 
   return (
     <div>
       <div
         style={{
           display: "flex",
-          gap: "8px",
           flexWrap: "wrap",
-          marginBottom: "20px",
+          gap: 10,
           alignItems: "center",
+          marginBottom: 18,
         }}
       >
-        {[
-          ["weekly", "Haftalık"],
-          ["monthly", "Aylık"],
-          ["yearly", "Yıllık"],
-        ].map(([m, label]) => (
-          <button
-            key={m}
-            className="tab-btn"
-            style={tabStyle(mode === m)}
-            onClick={() => setMode(m)}
-          >
-            {label}
-          </button>
-        ))}
+        <div className="seg" role="group" aria-label="Zaman aralığı">
+          {[
+            ["weekly", "Haftalık"],
+            ["monthly", "Aylık"],
+            ["yearly", "Yıllık"],
+          ].map(([m, label]) => (
+            <button
+              key={m}
+              type="button"
+              className="seg__btn"
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         {mode !== "yearly" && (
-          <div
-            style={{
-              marginLeft: "auto",
-              display: "flex",
-              gap: "6px",
-              flexWrap: "wrap",
-            }}
-          >
+          <div className="years">
             {years.map((y) => (
               <button
                 key={y}
-                className="tab-btn"
-                style={tabStyle(year === y)}
+                type="button"
+                className="years__btn"
+                aria-pressed={year === y}
                 onClick={() => setYear(y)}
               >
                 {y}
@@ -592,110 +421,57 @@ export function ActivityChart({ username }) {
       </div>
 
       {loading ? (
-        <div
-          style={{
-            textAlign: "center",
-            padding: "40px",
-            color: COLORS.muted,
-          }}
-        >
-          Yükleniyor...
-        </div>
-      ) : chartData.length > 0 ? (
-        <ResponsiveContainer width="100%" height={240}>
-          <LineChart
-            data={chartData}
-            margin={{ top: 8, right: 16, bottom: 0, left: -10 }}
-          >
+        <div className="empty">Veri getiriliyor…</div>
+      ) : chartData.length > 0 && chartData.some((d) => d.aktivite > 0) ? (
+        <ResponsiveContainer width="100%" height={260}>
+          <LineChart data={chartData} margin={{ top: 10, right: 8, bottom: 0, left: -18 }}>
             <defs>
               <linearGradient id="actGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor={COLORS.accent}
-                  stopOpacity={0.25}
-                />
-                <stop
-                  offset="95%"
-                  stopColor={COLORS.accent}
-                  stopOpacity={0}
-                />
+                <stop offset="0%" stopColor={COLORS.vermilion} stopOpacity={0.14} />
+                <stop offset="100%" stopColor={COLORS.vermilion} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="rgba(255,255,255,0.05)"
-            />
+            <CartesianGrid stroke={COLORS.rule} strokeDasharray="1 3" vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fill: COLORS.muted, fontSize: 12 }}
-              axisLine={false}
+              tick={{ fill: COLORS.ink3, fontSize: 10, fontFamily: "Azeret Mono" }}
+              axisLine={{ stroke: COLORS.ruleStrong }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: COLORS.muted, fontSize: 12 }}
+              tick={{ fill: COLORS.ink3, fontSize: 10, fontFamily: "Azeret Mono" }}
               axisLine={false}
               tickLine={false}
+              allowDecimals={false}
             />
             <Tooltip
-              formatter={(v) => [v, "Aktivite"]}
-              labelFormatter={(l) => `${l}`}
+              formatter={(v) => [v, "Olay"]}
               contentStyle={{
-                background: COLORS.card,
-                border: `1px solid ${COLORS.accent}`,
-                borderRadius: "12px",
+                background: COLORS.paperHi,
+                border: `1px solid ${COLORS.ink}`,
+                borderRadius: 0,
+                fontFamily: "Azeret Mono, monospace",
+                fontSize: 11,
+                color: COLORS.ink,
               }}
-              labelStyle={{ color: COLORS.text }}
-              itemStyle={{ color: COLORS.muted }}
+              labelStyle={{ color: COLORS.ink3, fontSize: 10 }}
+              itemStyle={{ color: COLORS.vermilion }}
+              cursor={{ stroke: COLORS.vermilion, strokeDasharray: "2 3" }}
             />
-            <Area
-              type="monotone"
-              dataKey="aktivite"
-              stroke="none"
-              fill="url(#actGrad)"
-            />
+            <Area type="monotone" dataKey="aktivite" stroke="none" fill="url(#actGrad)" />
             <Line
               type="monotone"
               dataKey="aktivite"
-              name="Aktivite"
-              stroke={COLORS.accent}
-              strokeWidth={2.5}
-              dot={{ r: 5, fill: COLORS.accent, strokeWidth: 0 }}
-              activeDot={{ r: 7, fill: COLORS.accent }}
+              name="Olay"
+              stroke={COLORS.ink}
+              strokeWidth={1.6}
+              dot={{ r: 3, fill: COLORS.vermilion, strokeWidth: 0 }}
+              activeDot={{ r: 5, fill: COLORS.vermilion, stroke: COLORS.ink, strokeWidth: 1 }}
             />
           </LineChart>
         </ResponsiveContainer>
       ) : (
-        <div
-          style={{
-            textAlign: "center",
-            padding: "40px",
-            color: COLORS.muted,
-          }}
-        >
-          Bu dönem için veri bulunamadı.
-        </div>
-      )}
-
-      {allEvents.length > 0 && (
-        <div
-          style={{
-            marginTop: "28px",
-            paddingTop: "24px",
-            borderTop: "1px solid rgba(255,255,255,0.06)",
-          }}
-        >
-          <div
-            style={{
-              fontSize: "14px",
-              fontWeight: "600",
-              marginBottom: "14px",
-              color: COLORS.text,
-            }}
-          >
-            📅 Aktivite Isı Haritası
-          </div>
-          <HeatMap events={allEvents} />
-        </div>
+        <div className="empty">Bu dönem için veri bulunamadı.</div>
       )}
     </div>
   );

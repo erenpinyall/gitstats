@@ -1,220 +1,118 @@
-# GitStats
+# GitStats — Yıldızname
 
-Herhangi bir GitHub kullanıcısının profilini derinlemesine analiz eden, görsel ve interaktif bir web uygulamasıdır. Kullanıcı adı girilerek profil bilgileri, repolar, aktivite verileri ve teknoloji dağılımı tek bir sayfada görüntülenir.
+![Yıldızname önizleme](docs/preview.webp)
 
-## Ekran Görüntüleri
+Bir GitHub profilini gece göğü estetiğinde, tek sayfada okuyan Türkçe profil analizi.
 
-> Yakında eklenecek.
+**Canlı:** [yzname.vercel.app](https://yzname.vercel.app)  
+**Eski kısa yol:** [gitstats-three.vercel.app](https://gitstats-three.vercel.app)
 
-## Özellikler
+## Ne yapar?
 
-### Profil Analizi
-- Kullanıcının avatarı, adı, bio'su, konumu, şirketi, blog adresi ve Twitter hesabı
-- Takipçi / takip edilen sayısı
-- Hesap oluşturma tarihi
-- İş arıyor rozeti (hireable durumuna göre)
-- GitHub profiline direkt bağlantı
+Kullanıcı adını girersin; uygulama herkese açık GitHub verisinden profili, repoları,
+dilleri, olayları ve türetilmiş okumayı çıkarır. Giriş, hesap veya veritabanı yoktur.
 
-### İstatistik Paneli
-- Toplam repo sayısı
-- Toplam yıldız sayısı
-- Toplam fork sayısı
-- Takipçi ve takip edilen sayıları
-- Animasyonlu, gradient renkli rakam gösterimi
+## Nasıl kullanılır?
 
-### Profil Skoru (0-100)
-Aşağıdaki metriklere göre ağırlıklı bir hesaplama ile 0-100 arası bir skor üretilir:
-- Repo sayısı (maks. 30 puan)
-- Toplam yıldız (maks. 25 puan)
-- Toplam fork (maks. 10 puan)
-- Takipçi sayısı (maks. 15 puan)
-- Hesap yaşı bonusu
-- Seri (streak) bonusları
-- Aktif gün bonusları
+1. **Kullanıcı adını ara:** landing ekranındaki arama kutusuna bir GitHub kullanıcı adı yaz
+   veya örnek kullanıcılardan birini seç.
+2. **Genel bakışı oku:** parlaklık skoru, seri, dil kompozisyonu ve son hareketleri incele.
+3. **Sekmelerle derinleş:** Repolar, Aktivite ve Okuma sekmeleriyle repo kataloğuna,
+   ısı haritasına ve kural tabanlı analiz pasajlarına geç.
+4. **Paylaş:** adres çubuğundaki `?u=<kullanıcı>&tab=<overview|repos|activity|analysis>`
+   bağlantısını kopyalayarak aynı görünümü paylaş.
 
-Skor, SVG halka grafiği ile görselleştirilir. Skor seviyeleri:
-- 90+ → Efsanevi
-- 75+ → Mükemmel
-- 60+ → İyi
-- 40+ → Gelişiyor
-- 20+ → Başlangıç
-- 0-20 → Yeni Başlayan
+### Ekranlar
 
-### Seri Takibi (Streak)
-- Güncel seri (bugünden geriye doğru aktif gün sayısı)
-- En uzun seri
-- Toplam aktif gün sayısı (son 365 gün)
+- **Landing:** arama, örnek kullanıcılar, örnek yıldız çarkı ve dört bölümlük indeks.
+- **Genel bakış:** parlaklık skoru, seri, dil kompozisyonu ve son hareketler.
+- **Repolar:** en parlak üç repo, 100 repoya kadar aranabilir katalog ve “daha göster”.
+- **Aktivite:** haftalık/aylık/yıllık eğri, 52 haftalık ısı haritası, saat/gün ritmi ve
+  olay türleri.
+- **Okuma:** mevcut kural tabanlı analiz pasajları, teknoloji dağılımı ve kısa künye.
 
-### Teknoloji Dağılımı
-- Chart.js ile interaktif doughnut (halka) grafik
-- 22+ programlama dili için ikon ve renk desteği
-- Her dil için yüzde hesabı ve renkli rozet
-- Grafik üzerinde dil ikonları çizimi (Canvas 2D plugin)
+### Korunanlar
 
-### Aktivite Analizi
-- **Haftalık**: Haftanın günlerine göre aktivite (Line/Area chart)
-- **Aylık**: Aylara göre aktivite
-- **Yıllık**: Yıllara göre aktivite
-- Yıl seçimi desteği (haftalık ve aylık modlarda)
-- Recharts kütüphanesi ile çizim
+- Gerçek GitHub REST API verisi; uydurma horoscope, burç veya günlük yorum yok.
+- Mevcut parlaklık skoru, seri ve analiz formülleri.
+- Türkçe arayüz ve tek sayfalık akış.
+- `?u=<kullanıcı>&tab=<overview|repos|activity|analysis>` ile paylaşılabilir bölüm
+  bağlantıları. `overview` varsayılan olduğu için URL’de gösterilmez.
 
-### Aktivite Isı Haritası
-- GitHub tarzı 365 günlük katkı haritası
-- 5 seviye yoğunluk renklendirmesi
-- Ay etiketleri ve renk efsanesi
-- Toplam aktif gün sayısı gösterimi
+## Teknoloji
 
-### Saatlik ve Günlük Aktivite
-- 24 saatlik bar grafiği (hangi saatlerde daha aktif)
-- 7 günlük bar grafiği (hangi günlerde daha aktif)
-- En aktif saat ve gün bilgisi
+- React 19 + Create React App
+- Axios
+- Vercel serverless proxy: `api/github.js`
+- GitHub REST API: profil, en fazla 100 repo, en fazla 100 herkese açık olay
 
-### Katkı Türleri Dağılımı
-- Push, Issue, PR, Fork, Star, Release vb. olay türleri
-- Yatay bar grafiği ile yüzde ve adet gösterimi
-
-### Son Aktiviteler
-- Son 15 GitHub olayı zaman akışıyla gösterilir
-- Her olay için ikon, açıklama, tarih ve göreli zaman
-- Tıklanabilir olay satırları (ilgili repo'ya yönlendirir)
-
-### Reposu Gösterimi
-- **Podyum**: En çok yıldız alan 3 repo olimpiyat podyumu tarzında görselleştirme (altın, gümüş, bronz)
-- **Tam Liste**: Tüm repolar yıldıza göre sıralı
-  - Arşivlenmiş / Fork rozetleri
-  - Açık issue sayısı
-  - Topic etiketleri (en fazla 5 tanesi)
-  - Son güncellenme tarihi
-
-### AI Destekli Analiz
-Gerçek yapay zeka kullanmaz, ancak kurallara dayalı akıllı bir analiz sistemi ile aşağıdaki değerlendirmeleri üretir:
-- **Seviye değerlendirmesi**: Repo sayısına göre (Yolculuk Başladı → GitHub Ustası)
-- **Teknoloji profili**: Ana dil ve çeşitlilik analizi
-- **Topluluk etkisi**: Yıldız sayısına göre
-- **Süre ve tutarlılık**: Hesap yaşı analizi
-- **Seri analizi**: Aktiflik serisi değerlendirmesi
-- **Gelişim önerileri**: Kişiselleştirilmiş ipuçları
-
-### Kullanıcı Deneyimi
-- Tamamen Türkçe arayüz
-- Koyu tema (GitHub ilhamlı, #00ff88 yeşil vurgu rengi)
-- Tab navigasyonu (Genel Bakış / Repolar / Aktivite / Analiz)
-- 6 farklı CSS animasyonu (fade-up, spin, gradient shift, podium rise, pulse)
-- Hover efektleri: kartlar yukarı kalkar, kartlar büzülür, avatar döner, satırlar sağa kayar
-- Grid arka plan deseni
-- Glow çizgi efektleri
-- Responsive tasarım (tüm ekran boyutları)
-- Klavye desteği (Enter tuşu ile arama)
-- Loading spinner
-- Kullanıcı dostu hata mesajları (404 ve diğer hatalar)
-
-## Teknoloji Yığını
-
-| Teknoloji | Versiyon | Kullanım Amacı |
-|---|---|---|
-| React | ^19.2.4 | UI çerçevesi |
-| React DOM | ^19.2.4 | DOM işleme |
-| Axios | ^1.14.0 | GitHub API istekleri |
-| Recharts | ^3.8.1 | Çizgi / Alan grafikleri |
-| Chart.js | 4.4.1 (CDN) | Doughnut / halka grafik |
-| Framer Motion | ^12.38.0 | Mevcut (kullanılmıyor) |
-| Create React App | 5.0.1 | Build araçları |
-| Google Fonts | - | Space Grotesk + JetBrains Mono |
-
-## Proje Yapısı
-
-```
-gitstats/
-├── public/
-│   ├── index.html                 # HTML kabuğu (Türkçe, Chart.js CDN, Google Fonts)
-│   ├── favicon.ico
-│   ├── logo192.png
-│   ├── logo512.png
-│   ├── manifest.json
-│   └── robots.txt
-├── src/
-│   ├── index.js                   # React giriş noktası
-│   ├── index.css                  # Global stiller (koyu tema, scrollbar)
-│   ├── App.js                     # Ana bileşen, durum yönetimi, layout
-│   ├── constants.js               # Renkler, dil metrikleri, olay ikonları
-│   └── components/
-│       ├── ProfileCard.js         # Profil kartı + istatistik gridi
-│       ├── Charts.js              # Pie, heatmap, saatlik aktivite, katkı türleri
-│       ├── Repos.js               # Podyum + repo listesi
-│       ├── Analysis.js            # Profil skoru + AI analiz
-│       └── RecentActivity.js      # Son aktivite zaman akışı
-├── package.json
-└── package-lock.json
-```
-
-## Kurulum
-
-### Gereksinimler
-- Node.js 16 veya üzeri
-- npm veya yarn
-
-### Adımlar
+## Yerel geliştirme
 
 ```bash
-# Depoyu klonlayın
-git clone https://github.com/kullanici-adi/gitstats.git
-
-# Proje dizinine geçin
-cd gitstats
-
-# Bağımlılıkları yükleyin
 npm install
-
-# Geliştirme sunucusunu başlatın
 npm start
 ```
 
-Uygulama varsayılan olarak `http://localhost:3000` adresinde çalışır.
+Uygulama `http://localhost:3000` üzerinde açılır. GitHub token’ı olmadan API saatte 60
+istek sınırına tabidir. Yerel geliştirmede API proxy’sini kullanmak için proje kökünde
+`.env.local` içine şunu ekleyebilirsin:
 
-### Production Build
+```bash
+GITHUB_TOKEN=github_pat_...
+```
+
+## Build ve yayın
 
 ```bash
 npm run build
+npx vercel --prod
 ```
 
-Oluşturulan dosyalar `build/` klasörüne kaydedilir. Herhangi bir static hosting servisine (Vercel, Netlify, GitHub Pages vb.).deploy edilebilir.
+Windows PowerShell’de `vercel` çağrısı execution policy tarafından engellenirse:
 
-## Kullanım
+```powershell
+cmd /c "vercel --prod --yes"
+```
 
-1. Uygulamayı açın
-2. Arama kutusuna bir GitHub kullanıcı adı yazın (örn: `torvalds`, `gaearon`)
-3. "Analiz Et" butonuna tıklayın veya Enter tuşuna basın
-4. 4 sekme arasında geçiş yaparak profili keşfedin:
-   - **Genel Bakış**: Profil özeti, skor, teknoloji dağılımı ve son aktiviteler
-   - **Repolar**: Podyum ve tüm repoların detaylı listesi
-   - **Aktivite**: Grafikler, ısı haritası, saatlik/günlük analiz
-   - **Analiz**: AI destekli değerlendirme ve teknoloji dağılımı
+Production proje adı `yildizname`; kısa domain `yzname.vercel.app`. Eski
+`gitstats-three.vercel.app` adresi de aynı projeye bağlıdır.
 
-## API Kullanımı
+## Proje yapısı
 
-Uygulama, GitHub REST API v3'ü kullanır:
+```text
+api/
+  github.js                 GitHub API proxy'si
+public/
+  index.html                Meta, fontlar, tema
+  favicon.svg               Gece/altın yıldız işareti
+  manifest.json
+src/
+  index.js                  Uygulama girişi; Yıldızname doğrudan yüklenir
+  preview/
+    FirstScreen.js          Kabuk, landing, profil sonucu, sekmeler, veri yükleme
+    Wheel.js                Veri çarkı, dil kategorileri, renkler
+    panels.js               Repolar, aktivite ve okuma panelleri
+    insights.js             Isı haritası, ritim, olay türleri, zaman serileri
+    format.js               Sayı, tarih, olay açıklaması ve göreli zaman
+    preview.css             Yıldızname tasarım sistemi
+  components/
+    Analysis.js             Skor, seri ve analiz metinleri (panellerle yeniden kullanılır)
+  constants.js              Olay etiketleri
+```
 
-| Endpoint | Açıklama |
-|---|---|
-| `GET /users/{username}` | Kullanıcı profil bilgileri |
-| `GET /users/{username}/repos?per_page=100` | Kullanıcının repoları (en fazla 100) |
-| `GET /users/{username}/events?per_page=100` | Kullanıcının son olayları |
+Tasarım kararları ve token'lar için [DESIGN.md](DESIGN.md), ürün kapsamı için
+[PRODUCT.md](PRODUCT.md).
 
-> **Not**: GitHub API'si otomatik kimlik doğrulaması olmadan saatte 60 istek limiti uygular. Daha yüksek limit için bir Personal Access Token ile istek yapılması gerekir.
+## Erişilebilirlik
 
-## Renk Paleti
+- Klavye ile arama, sekmeler, katalog ve “daha göster”.
+- `tablist` / `tab` / `tabpanel` rolleri; ok tuşları, Home ve End.
+- En az 24×24px etkileşim hedefleri.
+- `prefers-reduced-motion` desteği.
+- Grafiklerde metinsel alternatif ve renk dışı durum etiketleri.
 
-| Renk | Kod | Kullanım |
-|---|---|---|
-| Arka plan | `#07090f` | Ana sayfa arka planı |
-| Kart | `#0d1117` | Kart arka planları |
-| Vurgu | `#00ff88` | Ana vurgu rengi |
-| Hata | `#ff6b6b` | Hata mesajları, ikincil vurgu |
-| Mor | `#7c3aed` | Üçüncü vurgu rengi |
-| Mavi | `#00bfff` | Dördüncü vurgu rengi |
-| Altın | `#ffd700` | Yıldız sayısı, birincilik |
-| Metin | `#e6edf3` | Ana metin rengi |
-| Soluk | `#7d8590` | İkincil metin, etiketler |
+## Veri sınırları
 
-
-
+GitHub REST API repo ve olay listelerini 100 kayıtla sınırlar. Olay akışı yaklaşık son
+90 günü kapsar; 52 haftalık ısı haritası bu yüzden seyrek görünebilir. Uygulama eksik
+veriyi gizlemez, açık bir boş durum gösterir.

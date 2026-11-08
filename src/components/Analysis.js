@@ -1,34 +1,3 @@
-import { COLORS } from "../constants";
-import { ScrollReveal, TiltCard, AnimatedCounter } from "./InteractiveEffects";
-
-const S = {
-  card: {
-    background: "rgba(13,17,23,0.85)",
-    border: "1px solid rgba(255,255,255,0.07)",
-    borderRadius: "20px",
-    padding: "28px",
-    marginBottom: "24px",
-    position: "relative",
-    overflow: "hidden",
-  },
-  cardTitle: {
-    fontSize: "17px",
-    fontWeight: "600",
-    marginBottom: "20px",
-    color: COLORS.text,
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-  },
-  analysisItem: {
-    marginBottom: "14px",
-    padding: "16px 20px",
-    background: "rgba(0,255,136,0.04)",
-    borderRadius: "14px",
-    border: "1px solid rgba(0,255,136,0.08)",
-  },
-};
-
 function calculateStreak(events) {
   if (!events || events.length === 0) return { current: 0, longest: 0, totalActiveDays: 0 };
 
@@ -44,7 +13,7 @@ function calculateStreak(events) {
 
   let currentStreak = 0;
   if (daySet.has(today) || daySet.has(yesterday)) {
-    let checkDate = daySet.has(today) ? new Date() : new Date(Date.now() - 86400000);
+    const checkDate = daySet.has(today) ? new Date() : new Date(Date.now() - 86400000);
     while (true) {
       const key = checkDate.toISOString().slice(0, 10);
       if (daySet.has(key)) {
@@ -98,43 +67,38 @@ function calculateProfileScore(repos, totalStars, totalForks, user, events) {
 }
 
 function getScoreLabel(score) {
-  if (score >= 90) return { label: "Efsanevi", color: "#ffd700", emoji: "🏆" };
-  if (score >= 75) return { label: "Mükemmel", color: COLORS.accent, emoji: "🔥" };
-  if (score >= 60) return { label: "İyi", color: COLORS.accent4, emoji: "⚡" };
-  if (score >= 40) return { label: "Gelişiyor", color: COLORS.accent3, emoji: "📈" };
-  if (score >= 20) return { label: "Başlangıç", color: COLORS.muted, emoji: "🌱" };
-  return { label: "Yeni Başlayan", color: COLORS.accent2, emoji: "🚀" };
+  if (score >= 90) return "Efsanevi";
+  if (score >= 75) return "Mükemmel";
+  if (score >= 60) return "İyi";
+  if (score >= 40) return "Gelişiyor";
+  if (score >= 20) return "Başlangıç";
+  return "Yeni başlayan";
 }
 
-function getAdvancedAIAnalysis(user, repos, totalStars, languages, totalRepos, streak, score) {
+function getAdvancedAIAnalysis(user, repos, totalStars, languages, totalRepos, streak) {
   const analysis = [];
   const accountAge =
     (new Date() - new Date(user.created_at)) / (1000 * 60 * 60 * 24 * 365);
 
-  let levelEmoji, levelTitle, levelMsg;
+  let levelTitle, levelMsg;
   if (totalRepos === 0) {
-    levelEmoji = "🌱";
-    levelTitle = "Yolculuk Henüz Başlamadı";
+    levelTitle = "Yolculuk henüz başlamadı";
     levelMsg =
       "Henüz hiç repo yok, ama bir yolculuk tek bir adımla başlar. İlk projeyi oluşturmak için bugün harika bir gün!";
   } else if (totalRepos <= 10) {
-    levelEmoji = "🚀";
-    levelTitle = "Yolculuk Başladı!";
+    levelTitle = "Yolculuk başladı";
     levelMsg = `${totalRepos} repoyla kod yazmaya adım atmışsın. Bu aşamada en önemli şey düzenli commit alışkanlığı kazanmak. Her yeni proje seni bir adım ileriye taşır — devam et!`;
   } else if (totalRepos <= 30) {
-    levelEmoji = "⚡";
-    levelTitle = "Çoktan Yolun Yarısındasın";
+    levelTitle = "Yolun yarısındasın";
     levelMsg = `${totalRepos} repoyla ciddi bir portföy oluşturmaya başlamışsın. Şimdi yapabileceğin en iyi şey: birkaç projeyi derinlemesine geliştirmek ve README'lerini özenle yazmak. İşverenler tam bunu seviyor!`;
   } else if (totalRepos <= 60) {
-    levelEmoji = "🔥";
-    levelTitle = "Deneyimli Geliştirici";
+    levelTitle = "Deneyimli geliştirici";
     levelMsg = `${totalRepos} repoyla ne istediğini bilen, üretken bir geliştiricisin. Açık kaynak projelere katkı vermek, kendi kütüphanelerini yayımlamak ve diğer geliştiricilerle iş birliği yapmak seni bir üst lige taşır.`;
   } else {
-    levelEmoji = "🏆";
-    levelTitle = "GitHub Ustası";
+    levelTitle = "GitHub ustası";
     levelMsg = `${totalRepos} repoyla GitHub'a gerçek anlamda hakim birisin. Bu seviyede topluluk üzerinde büyük etki yaratabilirsin — mentorluk, teknik konuşmalar, blog yazıları veya viral bir açık kaynak proje ile izini bırak!`;
   }
-  analysis.push({ title: `${levelEmoji} ${levelTitle}`, content: levelMsg });
+  analysis.push({ title: levelTitle, content: levelMsg });
 
   if (languages.length > 0) {
     const topLang = languages[0];
@@ -146,7 +110,7 @@ function getAdvancedAIAnalysis(user, repos, totalStars, languages, totalRepos, s
         ? `${languages.length} farklı teknolojiyle çalışıyorsun — çeşitliliğini artırmaya devam et.`
         : "Tek bir dile odaklanmışsın; bu derinlik için iyi, ama farklı teknolojileri de keşfetmeni öneririm.";
     analysis.push({
-      title: "🛠️ Teknoloji Profili",
+      title: "Teknoloji profili",
       content: `Projelerinin %${pct}'i ${topLang.name} ile yazılmış — bu senin ana silahın. ${diversity}`,
     });
   }
@@ -163,7 +127,7 @@ function getAdvancedAIAnalysis(user, repos, totalStars, languages, totalRepos, s
     starMsg = `${totalStars} yıldızla güçlü bir topluluk etkisi yaratıyorsun. Projelerinin gerçek değer ürettiği açıkça görülüyor!`;
   else
     starMsg = `${totalStars} yıldız — bu ciddi bir topluluk nüfuzu! Projelerini büyütmeye devam et, potansiyelin devasa.`;
-  analysis.push({ title: "⭐ Topluluk Etkisi", content: starMsg });
+  analysis.push({ title: "Topluluk etkisi", content: starMsg });
 
   let ageMsg;
   if (accountAge < 0.5)
@@ -181,16 +145,16 @@ function getAdvancedAIAnalysis(user, repos, totalStars, languages, totalRepos, s
     ageMsg = `${Math.floor(
       accountAge
     )} yıllık GitHub deneyimiyle toplulukta referans noktası olabilecek birisin. Bu birikimi paylaşmak büyük değer yaratır.`;
-  analysis.push({ title: "📅 Süre & Tutarlılık", content: ageMsg });
+  analysis.push({ title: "Süre ve tutarlılık", content: ageMsg });
 
   if (streak.current > 0) {
     analysis.push({
-      title: "🔥 Seri",
+      title: "Seri",
       content: `Şu anda ${streak.current} günlük aktif serin var! En uzun serin ${streak.longest} gün. Düzenli olmaya devam et — her gün biraz kod yazmak bile büyük fark yaratır.`,
     });
   } else if (streak.longest > 0) {
     analysis.push({
-      title: "🔥 Seri",
+      title: "Seri",
       content: `En uzun aktif serin ${streak.longest} gün olmuş. Yeni bir seri başlatmak için bugün küçük bir commit at — her şey bir adımla başlar!`,
     });
   }
@@ -212,10 +176,7 @@ function getAdvancedAIAnalysis(user, repos, totalStars, languages, totalRepos, s
       tips.push("Kendi orijinal projelerini oluştur — fork oranı yüksek profil zayıf görünebilir.");
 
     if (tips.length > 0) {
-      analysis.push({
-        title: "💡 Gelişim Önerileri",
-        content: tips.join(" "),
-      });
+      analysis.push({ title: "Gelişim önerileri", content: tips.join(" ") });
     }
   }
 
@@ -225,114 +186,98 @@ function getAdvancedAIAnalysis(user, repos, totalStars, languages, totalRepos, s
 export function ProfileScore({ events, repos, totalStars, totalForks, user }) {
   const streak = calculateStreak(events);
   const score = calculateProfileScore(repos, totalStars, totalForks, user, events);
-  const { label, color, emoji } = getScoreLabel(score);
+  const label = getScoreLabel(score);
 
   return (
-    <ScrollReveal>
-      <TiltCard style={S.card} className="card-hover fade-up">
-        <div className="glow-line" />
-        <div style={S.cardTitle}>🏅 Profil Skoru</div>
-        <div style={{ display: "flex", alignItems: "center", gap: "32px", flexWrap: "wrap" }}>
-          <div style={{ textAlign: "center", minWidth: "140px" }}>
-            <div style={{ position: "relative", width: "120px", height: "120px", margin: "0 auto" }}>
-              <svg viewBox="0 0 120 120" style={{ transform: "rotate(-90deg)" }}>
-                <circle
-                  cx="60" cy="60" r="52"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.06)"
-                  strokeWidth="8"
-                />
-                <circle
-                  cx="60" cy="60" r="52"
-                  fill="none"
-                  stroke={color}
-                  strokeWidth="8"
-                  strokeDasharray={`${(score / 100) * 327} 327`}
-                  strokeLinecap="round"
-                  style={{ transition: "stroke-dasharray 1s ease" }}
-                />
-              </svg>
-              <div
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <span style={{ fontSize: "28px", fontWeight: "700", color }}><AnimatedCounter value={score} /></span>
-                <span style={{ fontSize: "10px", color: COLORS.muted }}>/100</span>
-              </div>
+    <section className="plate" aria-label="Profil skoru">
+      <div className="plate__head">
+        <h2 className="plate__title">Parlaklık</h2>
+        <span className="plate__note">0–100 · son 100 olay</span>
+      </div>
+      <div className="plate__body">
+        <div className="score">
+          <div className="score__figure">
+            <div className="score__value">
+              {score}
+              <span>/100</span>
             </div>
-            <div style={{ marginTop: "10px", fontSize: "14px", fontWeight: "600", color }}>
-              {emoji} {label}
-            </div>
+            <div className="score__label">{label}</div>
           </div>
 
-          <div style={{ flex: 1, minWidth: "200px", display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: "rgba(0,255,136,0.04)", borderRadius: "10px" }}>
-            <span style={{ fontSize: "13px", color: COLORS.muted }}>Güncel Seri</span>
-            <span style={{ fontSize: "15px", fontWeight: "700", color: streak.current > 0 ? COLORS.accent : COLORS.muted }}>
-              🔥 {streak.current} gün
-            </span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: "rgba(0,255,136,0.04)", borderRadius: "10px" }}>
-            <span style={{ fontSize: "13px", color: COLORS.muted }}>En Uzun Seri</span>
-            <span style={{ fontSize: "15px", fontWeight: "700", color: COLORS.gold }}>
-              🏆 {streak.longest} gün
-            </span>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: "rgba(0,255,136,0.04)", borderRadius: "10px" }}>
-            <span style={{ fontSize: "13px", color: COLORS.muted }}>Toplam Aktif Gün</span>
-            <span style={{ fontSize: "15px", fontWeight: "700", color: COLORS.accent4 }}>
-              📊 {streak.totalActiveDays} gün
-            </span>
-          </div>
+          <div>
+            <div className="scale" aria-hidden="true">
+              <div className="scale__track">
+                <div className="scale__fill" style={{ width: `${score}%` }} />
+              </div>
+              <div className="scale__ticks">
+                {[0, 20, 40, 60, 80, 100].map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </div>
+            </div>
+
+            <dl className="figures">
+              <div>
+                <dt>Güncel seri</dt>
+                <dd>
+                  {streak.current}
+                  <small>gün</small>
+                </dd>
+              </div>
+              <div>
+                <dt>En uzun seri</dt>
+                <dd>
+                  {streak.longest}
+                  <small>gün</small>
+                </dd>
+              </div>
+              <div>
+                <dt>Aktif gün</dt>
+                <dd>
+                  {streak.totalActiveDays}
+                  <small>gün</small>
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
-      </TiltCard>
-    </ScrollReveal>
+      </div>
+    </section>
   );
 }
 
+export {
+  calculateStreak,
+  calculateProfileScore,
+  getScoreLabel,
+  getAdvancedAIAnalysis,
+};
+
 export function AIAnalysis({ user, repos, totalStars, languages, events }) {
   const streak = calculateStreak(events);
-  const score = calculateProfileScore(repos, totalStars, 0, user, events);
-  const analysis = getAdvancedAIAnalysis(user, repos, totalStars, languages, repos.length, streak, score);
+  const analysis = getAdvancedAIAnalysis(
+    user,
+    repos,
+    totalStars,
+    languages,
+    repos.length,
+    streak
+  );
 
   return (
-    <ScrollReveal>
-      <TiltCard style={S.card} className="card-hover fade-up">
-        <div className="glow-line" />
-        <div style={S.cardTitle}>🤖 AI Destekli Profil Analizi</div>
+    <section className="plate" aria-label="Okuma notları">
+      <div className="plate__head">
+        <h2 className="plate__title">Okuma notları</h2>
+        <span className="plate__note">veriden çıkarılmış yorum, model değil</span>
+      </div>
+      <div className="plate__body" style={{ paddingTop: 4 }}>
         {analysis.map((item, idx) => (
-          <ScrollReveal key={idx} delay={idx * 0.05}>
-            <div style={S.analysisItem}>
-              <div
-                style={{
-                  fontWeight: "600",
-                  color: COLORS.accent,
-                  marginBottom: "6px",
-                  fontSize: "14px",
-                }}
-              >
-                {item.title}
-              </div>
-          <div
-            style={{
-              lineHeight: "1.65",
-              color: COLORS.text,
-              fontSize: "14px",
-            }}
-          >
-            {item.content}
+          <div className="passage" key={idx}>
+            <h3 className="passage__title">{item.title}</h3>
+            <p className="passage__body">{item.content}</p>
           </div>
-            </div>
-          </ScrollReveal>
         ))}
-      </TiltCard>
-    </ScrollReveal>
+      </div>
+    </section>
   );
 }

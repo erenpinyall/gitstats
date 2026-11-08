@@ -1,103 +1,81 @@
-import { COLORS, EVENT_ICONS, EVENT_LABELS } from "../constants";
-import { ScrollReveal } from "./InteractiveEffects";
+import { EVENT_LABELS } from "../constants";
 
 function timeAgo(dateStr) {
-  const now = Date.now();
-  const then = new Date(dateStr).getTime();
-  const diff = Math.floor((now - then) / 1000);
-
+  const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
   if (diff < 60) return "az önce";
-  if (diff < 3600) return `${Math.floor(diff / 60)} dakika önce`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} saat önce`;
+  if (diff < 3600) return `${Math.floor(diff / 60)} dk önce`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} sa önce`;
   if (diff < 604800) return `${Math.floor(diff / 86400)} gün önce`;
   return `${Math.floor(diff / 604800)} hafta önce`;
 }
 
-function getEventDescription(event) {
-  const type = event.type;
-  const repo = event.repo?.name || "";
+function describe(event) {
+  const repo = event.repo?.name || "bilinmeyen repo";
+  const action = event.payload?.action;
 
-  switch (type) {
+  switch (event.type) {
     case "PushEvent": {
-      const count = event.payload?.commits?.length || 0;
-      return `${count} commit${count !== 1 ? "" : ""} Pushed to ${repo}`;
+      const n = event.payload?.commits?.length || 0;
+      return `${repo} deposuna ${n} commit gönderdi`;
     }
     case "CreateEvent": {
-      const refType = event.payload?.ref_type || "";
-      const ref = event.payload?.ref || "";
-      return `Created ${refType}${ref ? ` "${ref}"` : ""} in ${repo}`;
+      const ref = event.payload?.ref;
+      const kind = event.payload?.ref_type === "repository" ? "repo" : event.payload?.ref_type;
+      return `${repo} içinde ${kind}${ref ? ` “${ref}”` : ""} oluşturdu`;
     }
     case "DeleteEvent": {
-      const refType = event.payload?.ref_type || "";
-      const ref = event.payload?.ref || "";
-      return `Deleted ${refType}${ref ? ` "${ref}"` : ""} in ${repo}`;
+      const ref = event.payload?.ref;
+      return `${repo} içinde ${event.payload?.ref_type}${ref ? ` “${ref}”` : ""} sildi`;
     }
     case "IssuesEvent":
-      return `${event.payload?.action || ""} issue in ${repo}`;
+      return `${repo} deposunda issue ${action === "closed" ? "kapattı" : "açtı"}`;
     case "IssueCommentEvent":
-      return `Commented on issue in ${repo}`;
+      return `${repo} deposundaki bir issue'ya yorum yaptı`;
     case "PullRequestEvent":
-      return `${event.payload?.action || ""} PR in ${repo}`;
+      return `${repo} deposunda PR ${
+        action === "closed" ? "kapattı" : action === "opened" ? "açtı" : "güncelledi"
+      }`;
     case "PullRequestReviewEvent":
-      return `Reviewed PR in ${repo}`;
+      return `${repo} deposunda bir PR'ı inceledi`;
     case "ForkEvent":
-      return `Forked ${repo}`;
+      return `${repo} deposunu fork'ladı`;
     case "WatchEvent":
-      return `Starred ${repo}`;
+      return `${repo} deposuna yıldız verdi`;
     case "ReleaseEvent":
-      return `Released ${event.payload?.release?.tag_name || ""} in ${repo}`;
+      return `${repo} için ${event.payload?.release?.tag_name || "yeni"} sürümünü yayımladı`;
+    case "MemberEvent":
+      return `${repo} deposuna üye ekledi`;
     default:
-      return `Activity in ${repo}`;
+      return `${repo} deposunda etkinlik`;
   }
 }
 
-export function RecentActivity({ events }) {
-  if (!events || events.length === 0) return null;
-
-  const recent = events.slice(0, 15);
+export function RecentActivity({ events, limit = 12 }) {
+  if (!events || events.length === 0) {
+    return <div className="empty">Son 90 güne ait herkese açık olay bulunamadı.</div>;
+  }
+  const recent = events.slice(0, limit);
 
   return (
     <div>
-      <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-        {recent.map((event, idx) => {
-          const icon = EVENT_ICONS[event.type] || EVENT_ICONS.Unknown;
-          const label = EVENT_LABELS[event.type] || EVENT_LABELS.Unknown;
-          const description = getEventDescription(event);
-
-          return (
-            <ScrollReveal key={event.id || idx} delay={idx * 0.02}>
-              <div
-                className="repo-row"
-                style={{
-                  padding: "12px 16px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "14px",
-                  borderBottom: idx < recent.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none",
-                }}
-                onClick={() => {
-                  if (event.repo?.name) {
-                    const [owner, repo] = event.repo.name.split("/");
-                    window.open(`https://github.com/${owner}/${repo}`, "_blank");
-                  }
-                }}
-              >
-              <span style={{ fontSize: "20px", flexShrink: 0, width: "28px", textAlign: "center" }}>
-                {icon}
-              </span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: "13px", color: COLORS.text, lineHeight: "1.4" }}>
-                  {description}
-                </div>
-                <div style={{ fontSize: "11px", color: COLORS.muted, marginTop: "2px" }}>
-                  {label} · {timeAgo(event.created_at)}
-                </div>
-              </div>
-              </div>
-            </ScrollReveal>
-          );
-        })}
-      </div>
+      {recent.map((event, idx) => {
+        const url = event.repo?.name ? `https://github.com/${event.repo.name}` : "https://github.com";
+        return (
+          <a
+            className="feed__row"
+            key={event.id || idx}
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="feed__kind">{EVENT_LABELS[event.type] || "DİĞER"}</span>
+            <span className="feed__text" title={describe(event)}>
+              {describe(event)}
+            </span>
+            <span className="feed__time">{timeAgo(event.created_at)}</span>
+          </a>
+        );
+      })}
     </div>
   );
 }
